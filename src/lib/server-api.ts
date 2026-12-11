@@ -1,6 +1,6 @@
 import { cacheTag } from 'next/cache';
 import { cookies } from 'next/headers';
-import { API_URL, AUTH_COOKIE_NAME } from '@/lib/env';
+import { API_URL, AUTH_COOKIE_NAME, apiFetch } from '@/lib/env';
 import type { AuthUser, Job, JobsListResponse } from '@/types';
 
 async function getBearerToken(): Promise<string | null> {
@@ -19,7 +19,7 @@ export async function getServerSession(): Promise<ServerSessionResult> {
   }
 
   try {
-    const res = await fetch(`${API_URL}/api/auth/me`, {
+    const res = await apiFetch(`${API_URL}/api/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -59,7 +59,7 @@ export async function getServerJobs(params: ServerJobsParams = {}): Promise<Jobs
   if (params.limit) url.searchParams.set('limit', String(params.limit));
 
   try {
-    const res = await fetch(url.toString());
+    const res = await apiFetch(url.toString());
     if (!res.ok) {
       return {
         jobs: [],
@@ -82,7 +82,7 @@ export async function getServerJobById(id: string): Promise<Job | null> {
   cacheTag('jobs', `job-${id}`);
 
   try {
-    const res = await fetch(`${API_URL}/api/jobs/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${API_URL}/api/jobs/${encodeURIComponent(id)}`);
     if (!res.ok) return null;
     const data = (await res.json()) as { job: Job };
     return data.job;
@@ -96,7 +96,7 @@ export async function getServerMyJobs(): Promise<{ jobs: Job[]; unauthorized: bo
   if (!token) return { jobs: [], unauthorized: true };
 
   try {
-    const res = await fetch(`${API_URL}/api/jobs/mine`, {
+    const res = await apiFetch(`${API_URL}/api/jobs/mine`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -118,7 +118,7 @@ export async function getServerSavedJobs(): Promise<{
   if (!token) return { jobs: [], savedIds: [], unauthorized: true };
 
   try {
-    const res = await fetch(`${API_URL}/api/saved-jobs`, {
+    const res = await apiFetch(`${API_URL}/api/saved-jobs`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

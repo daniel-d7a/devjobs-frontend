@@ -2,7 +2,7 @@
 
 import { updateTag } from 'next/cache';
 import { cookies } from 'next/headers';
-import { API_URL, AUTH_COOKIE_NAME } from '@/lib/env';
+import { API_URL, AUTH_COOKIE_NAME, apiFetch } from '@/lib/env';
 import type { ApiErrorPayload, AuthUser, Job, JobFormInput } from '@/types';
 
 const TOKEN_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
@@ -34,7 +34,7 @@ async function safeFetchJson<T>(
 ): Promise<{ ok: true; status: number; data: T } | { ok: false; status: number; error: string }> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await apiFetch(`${API_URL}${path}`, {
       ...init,
       cache: 'no-store',
     });
