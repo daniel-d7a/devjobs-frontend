@@ -1,0 +1,2 @@
+- what is hasHydrated in zustand, and what changes do I need to consider when using zustand in NextJS ?
+- why not use native yup url filter ? 
